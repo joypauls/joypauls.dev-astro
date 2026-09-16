@@ -4,7 +4,7 @@ pubDatetime: 2026-05-11T19:00:00Z
 title: How Data Centers Consume Resources
 slug: data-center-water-consumption
 featured: true
-draft: false
+draft: true
 tags:
   - computing
   - energy
