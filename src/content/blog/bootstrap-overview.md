@@ -10,22 +10,23 @@ tags:
   - math
   - Python
 description:
-  Different resampling techniques for estimating confidence intervals
+  Different resampling techniques for estimating uncertainty in statistical estimates
 ---
 
 
 ## Introduction
 
-Bootstrap resampling is a computational technique that allows us to estimate the sampling distribution of a statistic by repeatedly sampling from the original dataset with replacement. This technique is particularly useful when we don't have access to the true population distribution or when the theoretical distribution is unknown.
+Bootstrap resampling is a computational technique that allows us to understand the variability and uncertainty of statistical estimates by making use of limited information from a single sample. It is usually straightforward to calculate a point estimate of a statistic $\hat{\theta}$ from a dataset. In some cases, like the mean, we also have analytical formulas for the standard error and confidence intervals that tell us about the variability of the estimate. However, the sampling distribution is often unknown or difficult to derive. That makes it challenging to quantify the uncertainty behind $\hat{\theta}$ without making strong parametric assumptions that may not hold in practice. The bootstrap method provides a computational approach to estimate this uncertainty by approximating the sampling distribution through resampling.
 
 ## The Bootstrap Process
 
 The bootstrap process involves the following steps:
 
 1. **Resample**: Draw a random sample of the same size as the original dataset with replacement.
-2. **Calculate Statistic**: Compute the statistic of interest (e.g., mean, median, standard deviation) from the resampled data.
-3. **Repeat**: Repeat steps 1 and 2 a large number of times (e.g., 1000 or more).
+2. **Calculate Statistic**: Compute the statistic of interest (e.g. mean, median, standard deviation) from the resampled data.
+3. **Repeat**: Repeat steps 1 and 2 a large number of times (e.g. 1000 or more).
 4. **Analyze Results**: Use the distribution of the calculated statistics to estimate the sampling distribution and calculate confidence intervals.
+
 
 ## Why It Works
 
@@ -45,7 +46,7 @@ What does this have to do with bootstrapping? Well, the bootstrap method uses th
 
 ### Confidence Intervals
 
-By repeating this process many times, we can build up an empirical sampling distribution for our statistic. This empirical distribution gives us a sense of the variability and uncertainty in our estimate, which is the core idea. From this distribution, we can calculate confidence intervals for our statistic. For example, a 90% confidence interval can be estimated by taking the 5th and 95th percentiles of the bootstrap distribution. Note that this is **nonparametric**; it does not require any assumptions about the underlying distribution of the data, we are just using our new "samples" we generated.
+By repeating this process many times, we can build up an empirical sampling distribution for our statistic. This empirical distribution gives us a sense of the variability and uncertainty in our estimate, which is the core idea. From this distribution, we can calculate confidence intervals for our statistic. For example, a 90% confidence interval can be estimated by taking the 5th and 95th percentiles of the bootstrap samples. Note that this is **nonparametric**; it does not require any assumptions about the underlying distribution of the data, we are just using our new "samples" we generated.
 
 $$
 CI = [\hat{\theta}_{0.05}, \hat{\theta}_{0.95}]
@@ -53,23 +54,24 @@ $$
 
 ### Asymptotic Justification
 
-The bootstrap method is justified by the **Glivenko-Cantelli theorem**, which says that the empirical distribution function converges uniformly to the true distribution function as the sample size increases. This means that as we increase the number of bootstrap samples, our estimate of the sampling distribution becomes more accurate. The mathematical argument goes like this:
-
-The intuition is about two "gaps": the gap between our sample and the true population, and the gap between a bootstrap resample and our sample. We can never observe the first gap directly, since we don't know the true population. But we can observe the second gap as many times as we like, just by resampling. Glivenko-Cantelli tells us that once $n$ is reasonably large, our sample $\hat{F}_n$ looks a lot like the true population $F$:
+The argument for why the bootstrap method works centers on the **Glivenko-Cantelli theorem**, which says that the empirical distribution function converges uniformly to the true distribution function as the sample size increases. This means that as we increase the number of bootstrap samples, our estimate of the sampling distribution becomes more accurate.
 
 $$
-\hat{F}_n \approx F
+\hat{F}_n \approx F \quad \text{(as } n \to \infty\text{)}
 $$
 
-If the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$:
+We are actually dealing with two empirical distributions: the empirical distribution of our original sample and the empirical distribution of our bootstrap samples. We can never observe the first gap directly, since we don't know the true population. This is the main assumption we're making, that our sample is a good representation of the population. If it's a biased sample, our estimates will also be biased. But we can observe the second gap as many times as we like, just by resampling. That's what Glivenko-Cantelli tells us: once $n$ is reasonably large, our sample $\hat{F}_n$ looks a lot like the true population $F$.
+
+Then, if the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$:
 
 $$
 \hat{\theta}^* - \hat{\theta} \;\approx\; \hat{\theta} - \theta
 $$
 
-That's the whole trick: we substitute a gap we can measure (by resampling) for a gap we can't (because we don't know $\theta$), and Glivenko-Cantelli is what makes that substitution reasonable as $n$ grows.
+That's the whole trick. 
 
-## Basic Implementation
+
+## Implementation
 
 It is very quick to set this up with `numpy`. Below is an example of using the method to estimate a 90% confidence interval for the mean of a normal distribution:
 
@@ -95,13 +97,48 @@ def bootstrap_ci(data, stat_func, n_resamples=10000, confidence=0.90):
     ci_lower = np.percentile(bootstrap_stats, (alpha / 2) * 100)
     ci_upper = np.percentile(bootstrap_stats, (1 - alpha / 2) * 100)
     
-    return ci_lower, ci_upper, bootstrap_stats
+    return ci_lower, ci_upper
 
 # example: 90% confidence interval for mean
-ci_lower, ci_upper, stats = bootstrap_ci(data, np.mean)
-print(f"90% CI for mean: [{ci_lower:.3f}, {ci_upper:.3f}]")
+ci_lower, ci_upper = bootstrap_ci(data, np.mean)
+print(f"90% CI: [{ci_lower:.3f}, {ci_upper:.3f}]")
 ```
 
+You don't need to write this yourself though, `scipy.stats.bootstrap` provides a battle-tested implementation:
+
+```python
+from scipy.stats import bootstrap
+
+ci = bootstrap((data,), np.mean, n_resamples=10000, confidence_level=0.90)
+print(f"90% CI: [{ci.confidence_interval.low:.3f}, {ci.confidence_interval.high:.3f}]")
+```
+
+
+## Variations
+
+### Percentile Bootstrap
+
+This is the method we've discussed so far, where we use the percentiles of the bootstrap distribution to form the confidence interval.
+
+### Bias-Corrected Bootstrap
+
+This adjusts for bias in the bootstrap distribution. Bias can be introduced if the bootstrap distribution is skewed or if the original sample is not representative of the population.
+
+### BCa Bootstrap
+
+This is a more sophisticated method that combines bias correction with acceleration. It's often considered the most accurate method for small samples and widely used in practice (`scipy.stats.bootstrap` uses this by default). A full explanation is beyond the scope of this post.
+
+### Paired Bootstrap
+
+This is used when we have paired data, such as before and after measurements.
+
+### Block Bootstrap
+
+This is used for time series data, where we need to maintain the temporal structure.
+
+---
+
+The primary reference used for this piece is *Computational Statistics* by Geof Givens and Jennifer Hoeting. If you're curious to go back in time to the original source, check out Efron's 1979 paper "Bootstrap Methods: Another Look at the Jackknife". To start using it yourself, I'd suggest starting with `scipy.stats.bootstrap` [documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html).
 
 
 
