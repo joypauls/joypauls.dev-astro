@@ -78,6 +78,9 @@
   .prose h2#table-of-contents + p {
     @apply hidden;
   }
+  .prose .katex {
+    @apply text-skin-base;
+  }
 
   /* ===== scrollbar ===== */
   html {

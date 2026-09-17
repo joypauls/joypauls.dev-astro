@@ -3,9 +3,11 @@ import tailwind from "@astrojs/tailwind";
 import react from "@astrojs/react";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
+import remarkMath from "remark-math";
 import sitemap from "@astrojs/sitemap";
 import { SITE } from "./src/config";
 import rehypeFigure from "rehype-figure";
+import rehypeKatex from "rehype-katex";
 
 // https://astro.build/config
 export default defineConfig({
@@ -20,8 +22,9 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    rehypePlugins: [rehypeFigure],
+    rehypePlugins: [rehypeFigure, rehypeKatex],
     remarkPlugins: [
+      remarkMath,
       remarkToc,
       [
         remarkCollapse,
