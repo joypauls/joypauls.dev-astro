@@ -54,22 +54,37 @@ $$
 
 ### Asymptotic Justification
 
-The argument for why the bootstrap method works centers on the **Glivenko-Cantelli theorem**, which says that the empirical distribution function converges uniformly to the true distribution function as the sample size increases. This means that as we increase the number of bootstrap samples, our estimate of the sampling distribution becomes more accurate.
+The argument for why the bootstrap method works centers on the **Glivenko-Cantelli theorem**, which says that the empirical distribution function converges uniformly to the true distribution function as the sample size increases. This means that as our original sample gets larger, $\hat{F}_n$ becomes a better approximation of $F$.
 
 $$
 \hat{F}_n \approx F \quad \text{(as } n \to \infty\text{)}
 $$
 
-We are actually dealing with two empirical distributions: the empirical distribution of our original sample and the empirical distribution of our bootstrap samples. We can never observe the first gap directly, since we don't know the true population. This is the main assumption we're making, that our sample is a good representation of the population. If it's a biased sample, our estimates will also be biased. But we can observe the second gap as many times as we like, just by resampling. That's what Glivenko-Cantelli tells us: once $n$ is reasonably large, our sample $\hat{F}_n$ looks a lot like the true population $F$.
+There are really two gaps at play: the gap between our sample and the true population shown above, and the gap between a bootstrap resample and our sample.
 
-Then, if the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$:
+We can never measure the first gap directly, since we don't know the true population. The core assumption behind the whole method is that our sample is a reasonably faithful representation of the population. If it isn't, our estimates inherit that bias no matter what we do afterward. Glivenko-Cantelli is what makes this assumption reasonable once $n$ is large by guaranteeing that $\hat{F}_n$ converges to $F$, so a big enough sample really does end up looking like the population.
+
+The second gap is different since we can measure it directly, as many times as we like, just by resampling.
+
+Then, if the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$ — this is the second gap, made concrete:
 
 $$
 \hat{\theta}^* - \hat{\theta} \;\approx\; \hat{\theta} - \theta
 $$
 
-That's the whole trick. 
+It's worth being precise about which "sample size" is doing the work here. There are two different things happening: our original sample of size $n$ is what determines how close $\hat{F}_n$ is to $F$, per Glivenko-Cantelli:
 
+$$
+\hat{F}_n \xrightarrow{n \to \infty} F
+$$
+
+The number of bootstrap resamples $B$ (`n_resamples` in the code below) is a separate, purely computational choice. Drawing $B$ resamples from $\hat{F}_n$ only approximates the *ideal* bootstrap distribution we'd get from resampling infinitely many times:
+
+$$
+\underbrace{\text{empirical dist. of } \hat{\theta}^*_1, \dots, \hat{\theta}^*_B}_{\text{what we compute}} \;\xrightarrow{B \to \infty}\; \underbrace{\hat{G}_n}_{\text{ideal bootstrap distribution given } \hat{F}_n}
+$$
+
+Increasing $B$ smooths out this simulation noise, but it can't make $\hat{F}_n$ any closer to $F$, since $\hat{G}_n$ is entirely determined by the data we already have. If our original sample is small or unrepresentative, no amount of resampling will fix that. In short: $B$ buys you precision about $\hat{G}_n$, only $n$ buys you accuracy about $G$.
 
 ## Implementation
 
@@ -122,7 +137,7 @@ This is the method we've discussed so far, where we use the percentiles of the b
 
 ### Bias-Corrected Bootstrap
 
-This adjusts for bias in the bootstrap distribution. Bias can be introduced if the bootstrap distribution is skewed or if the original sample is not representative of the population.
+This adjusts for bias in the bootstrap distribution. Bias can be introduced if the bootstrap distribution is skewed relative to the original estimate $\hat{\theta}$.
 
 ### BCa Bootstrap
 
@@ -130,7 +145,7 @@ This is a more sophisticated method that combines bias correction with accelerat
 
 ### Paired Bootstrap
 
-This is used when we have paired data, such as before and after measurements.
+This is used when we have paired data, such as $(x_i, y_i)$ observations in a regression, where we resample the pairs together to preserve the relationship between them.
 
 ### Block Bootstrap
 
