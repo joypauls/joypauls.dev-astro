@@ -23,11 +23,11 @@ Why can't the water just be reused?
 
 ### Evaporative Cooling
 
-## The Real Issue is Energy
+## The Real Resource Issue is Energy
 
 Electricity consumption in the U.S. inevitabilty means tossing more greenhouse gases into the atmosphere because electricity generation in this country is still largely dependent on fossil fuels. It doesn't have to be this way, but that's the world we live in today.
 
-## Side Note: Local Impact
+## Local Impact
 
 It's worth learning about but not the focus here
 

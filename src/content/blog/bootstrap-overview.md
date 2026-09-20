@@ -10,7 +10,7 @@ tags:
   - math
   - Python
 description:
-  Different resampling techniques for estimating uncertainty in statistical estimates
+  Intuition behind bootstrap resampling and some mathematical details
 ---
 
 
@@ -66,7 +66,7 @@ We can never measure the first gap directly, since we don't know the true popula
 
 The second gap is different since we can measure it directly, as many times as we like, just by resampling.
 
-Then, if the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$ — this is the second gap, made concrete:
+Then, if the sample is a good stand-in for the population, then resampling from the sample should behave a lot like sampling from the population would. In other words, the wiggle we see in $\hat\theta^*$ as we resample is a good proxy for the wiggle $\hat\theta$ itself has around the true $\theta$. That's the second gap, made concrete.
 
 $$
 \hat{\theta}^* - \hat{\theta} \;\approx\; \hat{\theta} - \theta
@@ -78,13 +78,13 @@ $$
 \hat{F}_n \xrightarrow{n \to \infty} F
 $$
 
-The number of bootstrap resamples $B$ (`n_resamples` in the code below) is a separate, purely computational choice. Drawing $B$ resamples from $\hat{F}_n$ only approximates the *ideal* bootstrap distribution we'd get from resampling infinitely many times:
+The number of bootstrap resamples $B$ (`n_resamples` in the code below) is a separate, purely computational choice. Drawing $B$ resamples from $\hat{F}_n$ only approximates the *ideal* bootstrap distribution $\hat{G}_n$ we'd get from resampling infinitely many times, not the true distribution $G$.
 
 $$
-\underbrace{\text{empirical dist. of } \hat{\theta}^*_1, \dots, \hat{\theta}^*_B}_{\text{what we compute}} \;\xrightarrow{B \to \infty}\; \underbrace{\hat{G}_n}_{\text{ideal bootstrap distribution given } \hat{F}_n}
+\underbrace{\text{empirical dist. of } \hat{\theta}^*_1, \dots, \hat{\theta}^*_B}_{\text{what we compute}} \;\xrightarrow{B \to \infty}\; \underbrace{\hat{G}_n}_{\text{best approximation given } \hat{F}_n}
 $$
 
-Increasing $B$ smooths out this simulation noise, but it can't make $\hat{F}_n$ any closer to $F$, since $\hat{G}_n$ is entirely determined by the data we already have. If our original sample is small or unrepresentative, no amount of resampling will fix that. In short: $B$ buys you precision about $\hat{G}_n$, only $n$ buys you accuracy about $G$.
+Increasing $B$ smooths out this simulation noise, but it can't make $\hat{F}_n$ any closer to $F$, since $\hat{G}_n$ is entirely determined by the data we already have. If our original sample is small or unrepresentative, no amount of resampling will fix that. In short, $B$ buys you precision about $\hat{G}_n$, but only $n$ buys you accuracy about $G$.
 
 ## Implementation
 
@@ -154,6 +154,10 @@ This is used for time series data, where we need to maintain the temporal struct
 ---
 
 The primary reference used for this piece is *Computational Statistics* by Geof Givens and Jennifer Hoeting. If you're curious to go back in time to the original source, check out Efron's 1979 paper "Bootstrap Methods: Another Look at the Jackknife". To start using it yourself, I'd suggest starting with `scipy.stats.bootstrap` [documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html).
+
+A few other great resources:
+- [StatQuest Video](https://youtu.be/Xz0x-8-cgaQ?si=f2zWYQNPf6NWbMMr)
+- [CASRAI Guide](https://casrai.org/guides/bootstrapping-statistics)
 
 
 
