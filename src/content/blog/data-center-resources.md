@@ -2,7 +2,7 @@
 author: Joy Paulsen
 pubDatetime: 2026-05-11T19:00:00Z
 title: How Data Centers Consume Resources
-slug: data-center-water-consumption
+slug: data-center-resource-consumption
 featured: true
 draft: true
 tags:
